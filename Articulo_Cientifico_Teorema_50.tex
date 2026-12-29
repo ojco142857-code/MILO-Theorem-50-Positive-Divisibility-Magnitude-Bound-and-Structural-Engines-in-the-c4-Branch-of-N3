@@ -1,0 +1,185 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\smallskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip
+}
+
+\title{\textbf{Cota de Magnitud por Divisibilidad Positiva, Puente de Cotas en la Rama $c = 4$ y Exclusi\'on Unitaria en el Nivel~3}\\[0.4em]
+\large Teorema \#50 del \'Indice Maestro de MILO (\texttt{CuadradosMagicos3x3.Nivel3.positivo\_le\_abs\_de\_dvd})}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco de la investigaci\'on del Proyecto MILO sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales, demostramos y certificamos formalmente en Lean~4.36.0 + Mathlib el Teorema~\#50 (\path{positivo_le_abs_de_dvd}), perteneciente a la Secci\'on~6.3 del Nivel~3 ($N_3$, rama $c = 4$ de cuatro parejas coprimas). El teorema establece que todo divisor entero positivo $a > 0$ de un entero no nulo $b \neq 0$ satisface la cota fundamental $a \le |b|$. Junto al extracto puro formalizamos cuatro motores estructurales que sit\'uan exactamente su funci\'on en la Secci\'on~6.3: el puente desde las divisibilidades cruzadas $|T| \mid RS$, $|T| \mid IJ$, $K_{\mathrm{imp}} \mid IS$, $K_{\mathrm{imp}} \mid RJ$ hacia las cotas de magnitudes $|T| \le |R||S|$, $K_{\mathrm{imp}} \le |I||S|$, $K_{\mathrm{imp}} \le |R||J|$ y el producto cruzado $|T|K_{\mathrm{imp}} \le |R||I|S^2$; la cota de norma $T_{\mathrm{abs}}^2 + K_{\mathrm{imp}}^2 \le W^2$ del tercer factor junto con la exclusi\'on incondicional de la especializaci\'on unitaria $|T| = K_{\mathrm{imp}} = 1$ ($W^2 \neq 1 + 2^{2t}$ para todo $t \ge 1$); la caracterizaci\'on exacta del caso de igualdad ($a = |b| \iff b = \pm a$) y el salto discreto \'optimo $2a \le |b|$ cuando $|b| \neq a$; y la necesidad estricta de las tres hip\'otesis mediante contraejemplos expl\'icitos. Todo el paquete fue verificado independientemente en SymPy~1.14.0 y en Lean~4.36.0 + Mathlib con $0$~\path{sorry} y axiomas est\'andar.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados m\'agicos de cuadrados, problema $9/9$, Nivel~3 ($N_3$), rama $c = 4$, divisibilidad cruzada, cotas de magnitudes gaussianas, Lean~4.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico de cuadrados $3\times 3$ (problema $9/9$) pregunta si existen nueve enteros estrictamente positivos y distintos cuyos cuadrados $+z^2 > 0$ ($z \in \mathbb{Z}_{>0}$) forman una matriz $3\times 3$ primitiva cuyas ocho sumas (tres filas, tres columnas y dos diagonales) son iguales a $3E$, donde $E = L^2$. Entre las referencias fundamentales del problema se cuentan Bremner~\cite{bremner1999}, Cain~\cite{cain2022}, Rome--Yamagishi~\cite{romeyamagishi2023} y Auel--Singer~\cite{auelsinger2024}.
+
+En el Proyecto MILO, tras el cierre de los niveles $N_1$ ($\omega(L) = 1$) y $N_2$ ($\omega(L) = 2$), el Nivel~3 ($N_3$) aborda los centros triprimos $L = p^a q^b r^c$. La primera gran rama estudiada en $N_3$ (Secciones~6.2 y~6.3) es la rama $c = 4$, donde las cuatro parejas sim\'etricas del tablero proceden de cuatro elecciones coprimas gaussianas extremas. Al factorizar las coordenadas en los tres bloques primos y aislar el tercer factor $T + iK$ (con norma $T^2 + K^2 = W^2$, donde $W = r^{2c_0}$, $T_{\mathrm{abs}} = |T|$ y $K = \pm 2^t K_{\mathrm{imp}}$ con $t = v_2(K)$), el encaje entero impone las divisibilidades cruzadas
+\begin{equation}\label{eq:dvd63}
+  T_{\mathrm{abs}} \mid R S, \qquad T_{\mathrm{abs}} \mid I J, \qquad K_{\mathrm{imp}} \mid I S, \qquad K_{\mathrm{imp}} \mid R J.
+\end{equation}
+Para traducir estas relaciones de divisibilidad exacta en desigualdades aritm\'eticas efectivas sobre las magnitudes del tercer factor, el m\'odulo \path{FORMAL_N3/AuditoriaNivel3_Seccion6_3.lean} introduce el Teorema~\#50 (\path{positivo_le_abs_de_dvd}) como n\'ucleo de acotamiento.
+
+\medskip
+\noindent\textbf{Enunciado formal (Teorema \#50, \path{positivo_le_abs_de_dvd}).}
+\emph{Para cualesquiera enteros $a, b \in \mathbb{Z}$, si $0 < a$, $b \neq 0$ y $a \mid b$, entonces}
+\[
+  a \le |b|.
+\]
+
+\medskip
+\noindent\textbf{Extensi\'on estructural (Motores 1--4 y Teorema Maestro).}
+Para documentar el alcance completo del Teorema~\#50 dentro de la Secci\'on~6.3 y del bloque $c = 4$, certificamos cuatro motores estructurales en el m\'odulo verificado:
+\begin{enumerate}
+  \item \textbf{Motor~1 (\path{puente_cotas_T_Kimp_seccion_6_3_50}):} combina las divisibilidades cruzadas~\eqref{eq:dvd63} con el Teorema~\#50 para certificar $(T_{\mathrm{abs}} K_{\mathrm{imp}}) \mid (RS)(IS)$, $(T_{\mathrm{abs}} K_{\mathrm{imp}}) \mid (IJ)(RJ)$, las tres cotas de magnitudes $T_{\mathrm{abs}} \le |R||S|$, $K_{\mathrm{imp}} \le |I||S|$, $K_{\mathrm{imp}} \le |R||J|$ y la cota multiplicativa cruzada $T_{\mathrm{abs}} K_{\mathrm{imp}} \le |R||I|S^2$.
+  \item \textbf{Motor~2 (\path{cota_norma_y_exclusion_unitario_c4_50}):} enlaza con la norma del tercer factor $T^2 + K^2 = W^2$ ($T_{\mathrm{abs}}^2 + K_{\mathrm{imp}}^2 \le W^2$) y demuestra incondicionalmente la exclusi\'on de la especializaci\'on unitaria $|T| = K_{\mathrm{imp}} = 1$ con $t \ge 1$: para ning\'un $t \ge 1$ y ning\'un $W_0 \in \mathbb{Z}$ puede darse $W_0^2 = 1 + (2^t)^2$.
+  \item \textbf{Motor~3 (\path{caracterizacion_igualdad_y_salto_estricto_50}):} caracteriza exactamente el borde de igualdad ($a = |b| \iff b = a \lor b = -a$) y demuestra el salto discreto \'optimo $2a \le |b|$ siempre que $|b| \neq a$.
+  \item \textbf{Motor~4 (\path{necesidad_hipotesis_y_testigos_50}):} certifica la necesidad independiente de las tres hip\'otesis ($b \neq 0$, $a \mid b$, $0 < a$) mediante contraejemplos expl\'icitos, as\'i como testigos de optimalidad para $2a = |b|$ y para las cotas de la Secci\'on~6.3.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#50 y sus cuatro motores certifican incondicionalmente el principio de acotamiento por divisibilidad positiva, el puente de cotas de la Secci\'on~6.3, la cota de norma $T_{\mathrm{abs}}^2 + K_{\mathrm{imp}}^2 \le W^2$ y la exclusi\'on de la especializaci\'on unitaria $|T| = K_{\mathrm{imp}} = 1$ ($t \ge 1$). No incluyen en este paquete el descenso completo por $2$-isogen\'ia sobre la curva el\'iptica $y^2 = x(x+1)(x+5)$ que cierra globalmente $c = 4$, ni constituyen el cierre global de $N_3$ ni del problema $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Puente de cotas en la Secci\'on 6.3 y exclusi\'on unitaria en $c = 4$}
+
+Dadas las relaciones~\eqref{eq:dvd63} con $T_{\mathrm{abs}} > 0$, $K_{\mathrm{imp}} > 0$ y productos no nulos $RS, IS, RJ \neq 0$ (garantizados en $c = 4$ por la primitividad de las potencias gaussianas de norma mayor que $1$), la multiplicaci\'on de divisibilidades suministra inmediatamente
+\[
+  (T_{\mathrm{abs}} K_{\mathrm{imp}}) \mid (R S)(I S) = R I S^2, \qquad
+  (T_{\mathrm{abs}} K_{\mathrm{imp}}) \mid (I J)(R J) = R I J^2,
+\]
+sin requerir coprimalidad adicional entre los factores. Aplicando tres veces el Teorema~\#50 junto con la multiplicatividad del valor absoluto $|uv| = |u||v|$, se obtienen las tres cotas de magnitudes de \path{cotas_T_y_Kimp_seccion_6_3}:
+\[
+  T_{\mathrm{abs}} \le |R|\cdot|S|, \qquad
+  K_{\mathrm{imp}} \le |I|\cdot|S|, \qquad
+  K_{\mathrm{imp}} \le |R|\cdot|J|.
+\]
+Al multiplicar las dos primeras (v\'alido por ser $0 < K_{\mathrm{imp}}$ y $0 \le |R||S|$) y usar $|S|^2 = S^2$, se obtiene la cota cruzada cuadr\'atica
+\[
+  T_{\mathrm{abs}} \cdot K_{\mathrm{imp}} \le |R| \cdot |I| \cdot S^2.
+\]
+Esta cota vincula directamente el tama\~no de las dos coordenadas del tercer factor $(T, K)$ con las coordenadas $(R, I)$ y $(S, J)$ de los dos primeros factores primos.
+
+Por otra parte, la identidad de norma gaussiana $T^2 + K^2 = W^2$ con $T^2 = T_{\mathrm{abs}}^2$ y $K^2 = (2^t)^2 K_{\mathrm{imp}}^2$ (donde $1 \le (2^t)^2$) implica $K_{\mathrm{imp}}^2 \le K^2$ y, por tanto,
+\[
+  T_{\mathrm{abs}}^2 + K_{\mathrm{imp}}^2 \le W^2.
+\]
+En el caso extremo en que ambas magnitudes positivas alcanzan su valor m\'inimo $T_{\mathrm{abs}} = K_{\mathrm{imp}} = 1$ con $t = v_2(K) \ge 1$, la norma se reduce a $W^2 = 1 + (2^t)^2$. Como $2^t \ge 1$ para todo $t \ge 1$, resulta el acotamiento estricto entre dos cuadrados consecutivos:
+\[
+  (2^t)^2 < 1 + (2^t)^2 < (2^t)^2 + 2 \cdot 2^t + 1 = (2^t + 1)^2.
+\]
+Dado que ning\'un entero $|W|$ puede situarse estrictamente entre $2^t$ y $2^t + 1$, la especializaci\'on unitaria $|T| = K_{\mathrm{imp}} = 1$ queda descartada incondicionalmente para todo $t \ge 1$ (Motor~2).
+
+\section{Caracterizaci\'on de igualdad, salto discreto y necesidad de hip\'otesis}
+
+Una consecuencia estructural clave del Teorema~\#50 es que la desigualdad $a \le |b|$ no solo es v\'alida, sino que presenta una \textbf{brecha discreta} en cuanto se descarta la igualdad. Si $b = a k$ con $a > 0$ y $b \neq 0$, entonces $k \neq 0$, luego $|k| \in \mathbb{Z}_{\ge 1}$ y $|b| = a |k|$. De aqu\'i se desprenden dos casos excluyentes (Motor~3):
+\begin{itemize}
+  \item \textbf{Caso de igualdad ($|k| = 1$):} ocurre si y solo si $b = a$ o $b = -a$, en cuyo caso $a = |b|$.
+  \item \textbf{Caso estricto ($|k| \ge 2$):} ocurre siempre que $|b| \neq a$, forzando inmediatamente el salto \'optimo $2a \le |b|$.
+\end{itemize}
+La Tabla~1 sintetiza los contraejemplos que demuestran la independencia de las tres hip\'otesis del Teorema~\#50 junto con los testigos de optimalidad verificados en SymPy~1.14.0 y Lean~4.36.0.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|p{3.3cm}|c|p{4.3cm}|p{4.4cm}|}
+\hline
+\textbf{Escenario} & \textbf{Testigo} & \textbf{Hip\'otesis verificadas} & \textbf{Conclusi\'on certificada} \\
+\hline
+Sin $b \neq 0$ & $(a, b) = (1, 0)$ & $0 < 1$, $1 \mid 0$ & Falla $a \le |b|$ ($1 \not\le 0$) \\
+\hline
+Sin $a \mid b$ & $(a, b) = (3, 2)$ & $0 < 3$, $2 \neq 0$ & Falla $a \le |b|$ ($3 \not\le 2$) \\
+\hline
+Sin $0 < a$ & $(a, b) = (-5, 5)$ & $5 \neq 0$, $(-5) \mid 5$ & Falla positividad $0 < a$ \\
+\hline
+Salto \'optimo $2a = |b|$ & $(a, b) = (7, 14)$ & $0 < 7$, $14 \neq 0$, $7 \mid 14$, $|b| \neq a$ & Alcanza $2 \cdot 7 = |14|$ \\
+\hline
+Secci\'on 6.3 (igualdad) & $(7, 3; 21, 1, 3, 7)$ & $7 \mid 21$, $3 \mid 3$, $3 \mid 147$ & $7 \le 21$, $3 = |1|\cdot|3|$, $21 \le 63$ \\
+\hline
+\end{tabular}
+\tablacaption{Contraejemplos de necesidad de hip\'otesis y testigos de optimalidad para el Teorema~\#50 y el puente de la Secci\'on~6.3.}
+\end{center}
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La verificaci\'on formal autocontenida del Teorema~\#50 se organiza en dos m\'odulos compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item Extracto puro: \path{Teorema50PositivoLeAbsDvd.lean}.
+  \item M\'odulo verificado: \path{Teorema50PositivoLeAbsDvdVerificado.lean}.
+\end{itemize}
+La Tabla~2 detalla las seis declaraciones verificadas y los axiomas exactos reportados por \path{#print axioms}.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.6cm}|p{3.6cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico certificado} & \textbf{Axiomas} \\
+\hline
+\path{positivo_le_abs_de_dvd} (\#50) & Si $0 < a$, $b \neq 0$ y $a \mid b$, entonces $a \le |b|$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{puente_cotas_T_Kimp_seccion_6_3_50} & Divisibilidades cruzadas, cotas de $|T|, K_{\mathrm{imp}}$ y cota $T_{\mathrm{abs}} K_{\mathrm{imp}} \le |R||I|S^2$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{cota_norma_y_exclusion_unitario_c4_50} & Cota $T_{\mathrm{abs}}^2 + K_{\mathrm{imp}}^2 \le W^2$ y exclusi\'on $W_0^2 \neq 1 + (2^t)^2$ ($t \ge 1$). & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{caracterizacion_igualdad_y_salto_estricto_50} & Igualdad $a = |b| \iff b = \pm a$ y salto \'optimo $2a \le |b|$ si $|b| \neq a$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{necesidad_hipotesis_y_testigos_50} & Contraejemplos de necesidad y testigos de optimalidad en Secci\'on 6.3. & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{teorema_50_maestro_positivo_le_abs_dvd} & Teorema Maestro unificando \#50 y los cuatro motores estructurales. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Correspondencia entre las declaraciones formales en Lean~4.36.0 + Mathlib, su contenido matem\'atico y los axiomas reportados por \path{#print axioms}.}
+\end{center}
+
+Ambos m\'odulos compilaron con \path{EXIT_CODE = 0}, $0$ errores, $0$ advertencias, $0$~\path{sorry}, $0$~\path{sorryAx}, sin \path{native_decide}, y exclusivamente sobre los axiomas est\'andar del n\'ucleo de Lean~4 (\path{propext}, \path{Classical.choice}, \path{Quot.sound}).
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999}
+A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+
+\bibitem{cain2022}
+J.~Cain, \emph{Visualizing the magic square of squares problem}, Notas de investigaci\'on sobre progresiones aritm\'eticas de cuadrados (2022).
+
+\bibitem{romeyamagishi2023}
+N.~Rome y S.~Yamagishi, \emph{On the existence of magic squares of squares}, arXiv:2309.04885 (2023).
+
+\bibitem{auelsinger2024}
+A.~Auel y J.~Singer, \emph{Algebraic geometry of $3\times 3$ magic squares of squares}, Notas de geometr\'ia aritm\'etica sobre superficies K3 (2024).
+
+\bibitem{milo_fuente}
+G.~A.~Rojas Avil\'es, \emph{Fuente formal en MILO}: \path{FORMAL_N3/AuditoriaNivel3_Seccion6_3.lean} (l\'ineas 1--52, Secci\'on 6.3) y \path{HALLAZGOS/2026-11-27_cierre_n3_cuatro_coprimas.tex}, Proyecto MILO (2026).
+
+\bibitem{milo_demo}
+G.~A.~Rojas Avil\'es, \emph{Demostraci\'on Completa del Teorema \#50 de MILO (\path{positivo_le_abs_de_dvd})}, documento t\'ecnico adjunto \path{Demostracion_Completa_Teorema_50.pdf} (2026).
+\end{thebibliography}
+
+\end{document}

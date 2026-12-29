@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\smallskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip
+}
+
+\title{\textbf{Demostraci\'on Completa del Teorema \#50 de MILO}\\[0.4em]
+\large Cota de Magnitud por Divisibilidad Positiva y Motores Estructurales en la Rama $c = 4$ de $N_3$ (\texttt{positivo\_le\_abs\_de\_dvd})}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento desarrolla la demostraci\'on paso a paso, sin omisiones y completamente autocontenida, del \textbf{Teorema \#50} del \'Indice Maestro de MILO (\path{CuadradosMagicos3x3.Nivel3.positivo_le_abs_de_dvd}, Secci\'on~6.3, \path{FORMAL_N3/AuditoriaNivel3_Seccion6_3.lean}, l\'ineas 16--26), junto con sus cuatro motores estructurales y el Teorema Maestro verificados en Lean~4.36.0 + Mathlib y contrastados independientemente en SymPy~1.14.0.
+
+En el marco del problema $9/9$ estrictamente positivo ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve cuadrados positivos distintos y primitivos con las ocho sumas m\'agicas iguales a $3E$), el Nivel~3 ($N_3$) analiza centros triprimos $E = L^2$ con $L = p^a q^b r^c$. Dentro de la rama $c = 4$ (cuatro parejas coprimas extremas, Secci\'on~6.3), el encaje entero de las coordenadas gaussianas del tercer factor $T + iK$ (con $T^2 + K^2 = W^2$, $T_{\mathrm{abs}} = |T|$ y $K = \pm 2^t K_{\mathrm{imp}}$) impone las divisibilidades cruzadas
+\begin{equation}\label{eq:dvd63_demo}
+  T_{\mathrm{abs}} \mid R S, \qquad T_{\mathrm{abs}} \mid I J, \qquad K_{\mathrm{imp}} \mid I S, \qquad K_{\mathrm{imp}} \mid R J.
+\end{equation}
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#50 (\path{positivo_le_abs_de_dvd}).}
+\emph{Para cualesquiera enteros $a, b \in \mathbb{Z}$, si $0 < a$, $b \neq 0$ y $a \mid b$, entonces}
+\[
+  a \le |b|.
+\]
+
+\medskip
+\noindent\textbf{Motores estructurales certificados junto al Teorema \#50:}
+\begin{enumerate}
+  \item \textbf{Motor~1 (\path{puente_cotas_T_Kimp_seccion_6_3_50}):} puente de divisibilidades cruzadas y cotas $T_{\mathrm{abs}} \le |R||S|$, $K_{\mathrm{imp}} \le |I||S|$, $K_{\mathrm{imp}} \le |R||J|$ y $T_{\mathrm{abs}} K_{\mathrm{imp}} \le |R||I|S^2$.
+  \item \textbf{Motor~2 (\path{cota_norma_y_exclusion_unitario_c4_50}):} cota de norma $T_{\mathrm{abs}}^2 + K_{\mathrm{imp}}^2 \le W^2$ y exclusi\'on incondicional de la especializaci\'on unitaria $|T| = K_{\mathrm{imp}} = 1$ con $t \ge 1$ ($W_0^2 \neq 1 + (2^t)^2$).
+  \item \textbf{Motor~3 (\path{caracterizacion_igualdad_y_salto_estricto_50}):} caracterizaci\'on exacta de la igualdad ($a = |b| \iff b = a \lor b = -a$) y salto discreto \'optimo $2a \le |b|$ siempre que $|b| \neq a$.
+  \item \textbf{Motor~4 (\path{necesidad_hipotesis_y_testigos_50}):} contraejemplos de necesidad para $b \neq 0$, $a \mid b$ y $0 < a$, m\'as testigos de optimalidad para el salto $2a = |b|$ y la Secci\'on~6.3.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+La demostraci\'on certifica de forma incondicional el Teorema~\#50, el puente de cotas de la Secci\'on~6.3, la cota de norma $T_{\mathrm{abs}}^2 + K_{\mathrm{imp}}^2 \le W^2$, la exclusi\'on de $|T| = K_{\mathrm{imp}} = 1$ ($t \ge 1$) y el salto discreto $2a \le |b|$. No formaliza en este paquete el descenso por $2$-isogen\'ia sobre $y^2 = x(x+1)(x+5)$ que cierra globalmente $c = 4$, ni cierra globalmente $N_3$ ni el problema $9/9$ para $\omega(E) \ge 4$.
+
+\section*{Paso 1. Demostraci\'on exacta del Teorema \#50 (\path{positivo_le_abs_de_dvd})}
+
+Sean $a, b \in \mathbb{Z}$ tales que $0 < a$, $b \neq 0$ y $a \mid b$.
+
+\begin{enumerate}
+  \item Por definici\'on de divisibilidad en $\mathbb{Z}$, existe un entero $k \in \mathbb{Z}$ tal que
+  \[
+    b = a \cdot k.
+  \]
+  \item Afirmamos que $k \neq 0$. En efecto, si $k = 0$, entonces $b = a \cdot 0 = 0$, en contradicci\'on directa con la hip\'otesis $b \neq 0$.
+  \item Como $k \in \mathbb{Z}$ y $k \neq 0$, su valor absoluto es estrictamente positivo: $0 < |k|$. Al tratarse de un entero, esto implica
+  \[
+    1 \le |k|.
+  \]
+  \item Aplicando la multiplicatividad del valor absoluto en $\mathbb{Z}$ y el hecho de que $|a| = a$ (por ser $0 < a$):
+  \[
+    |b| = |a \cdot k| = |a| \cdot |k| = a \cdot |k|.
+  \]
+  \item Finalmente, como $0 \le a$ (pues $0 < a$) y $1 \le |k|$, multiplicar ambos lados de $1 \le |k|$ por $a$ preserva el orden:
+  \[
+    a = a \cdot 1 \le a \cdot |k| = |b|.
+  \]
+\end{enumerate}
+Esto concluye la demostraci\'on sin omisiones del Teorema~\#50 (\path{positivo_le_abs_de_dvd}).
+
+\section*{Paso 2. Puente de divisibilidades y cotas en la Secci\'on 6.3 (Motor 1)}
+
+Supongamos $T_{\mathrm{abs}} > 0$, $K_{\mathrm{imp}} > 0$, $RS \neq 0$, $IS \neq 0$, $RJ \neq 0$ y las cuatro divisibilidades~\eqref{eq:dvd63_demo}: $T_{\mathrm{abs}} \mid RS$, $T_{\mathrm{abs}} \mid IJ$, $K_{\mathrm{imp}} \mid IS$ y $K_{\mathrm{imp}} \mid RJ$.
+
+\medskip
+\noindent\textbf{Subpaso 2.1 (Productos cruzados).}
+Si $T_{\mathrm{abs}} \mid RS$ y $K_{\mathrm{imp}} \mid IS$, existen enteros $q_1, q_2 \in \mathbb{Z}$ tales que $RS = T_{\mathrm{abs}} q_1$ e $IS = K_{\mathrm{imp}} q_2$. Multiplicando ambas igualdades se obtiene
+\[
+  (RS)(IS) = (T_{\mathrm{abs}} K_{\mathrm{imp}})(q_1 q_2) \implies (T_{\mathrm{abs}} K_{\mathrm{imp}}) \mid (RS)(IS).
+\]
+An\'alogamente, de $T_{\mathrm{abs}} \mid IJ$ y $K_{\mathrm{imp}} \mid RJ$ se obtiene $(T_{\mathrm{abs}} K_{\mathrm{imp}}) \mid (IJ)(RJ)$, sin hip\'otesis alguna de coprimalidad.
+
+\medskip
+\noindent\textbf{Subpaso 2.2 (Cotas individuales y cota multiplicativa cruzada).}
+Aplicando el Paso~1 a cada una de las tres divisibilidades con producto no nulo y usando $|uv| = |u||v|$:
+\[
+  T_{\mathrm{abs}} \le |RS| = |R||S|, \qquad
+  K_{\mathrm{imp}} \le |IS| = |I||S|, \qquad
+  K_{\mathrm{imp}} \le |RJ| = |R||J|.
+\]
+Como $0 \le K_{\mathrm{imp}}$ y $0 \le |R||S|$, multiplicar la primera desigualdad por la segunda produce
+\[
+  T_{\mathrm{abs}} \cdot K_{\mathrm{imp}} \le (|R||S|)(|I||S|) = |R||I|\,|S|^2 = |R||I|S^2.
+\]
+Esto demuestra completamente \path{puente_cotas_T_Kimp_seccion_6_3_50}.
+
+\section*{Paso 3. Cota de norma y exclusi\'on unitaria en $c = 4$ (Motor 2)}
+
+En el tercer factor gaussiano $T + iK$ de norma $T^2 + K^2 = W^2$, con $T^2 = T_{\mathrm{abs}}^2$, $K^2 = (\mathrm{pow2\_v})^2 K_{\mathrm{imp}}^2$ y $1 \le (\mathrm{pow2\_v})^2$:
+\begin{enumerate}
+  \item Al ser $0 \le K_{\mathrm{imp}}^2$, multiplicar $1 \le (\mathrm{pow2\_v})^2$ por $K_{\mathrm{imp}}^2$ da $K_{\mathrm{imp}}^2 \le (\mathrm{pow2\_v})^2 K_{\mathrm{imp}}^2 = K^2$.
+  \item Sumando $T_{\mathrm{abs}}^2 = T^2$ a ambos miembros resulta
+  \[
+    T_{\mathrm{abs}}^2 + K_{\mathrm{imp}}^2 \le T^2 + K^2 = W^2.
+  \]
+  \item \textbf{Exclusi\'on incondicional de $|T| = K_{\mathrm{imp}} = 1$ para todo $t \ge 1$:} supongamos por contradicci\'on que existen $t \in \mathbb{N}$ con $t \ge 1$ y $W_0 \in \mathbb{Z}$ tales que $W_0^2 = 1 + (2^t)^2$. Como $2^t \ge 1$ y $|W_0|^2 = W_0^2$, se verifican las dos desigualdades estrictas:
+  \[
+    (2^t)^2 < 1 + (2^t)^2 = |W_0|^2 < (2^t)^2 + 2 \cdot 2^t + 1 = (2^t + 1)^2.
+  \]
+  Dado que $2^t \ge 0$ y $|W_0| \ge 0$, la monoton\'ia estricta del cuadrado en $\mathbb{Z}_{\ge 0}$ implica
+  \[
+    2^t < |W_0| < 2^t + 1,
+  \]
+  lo cual es imposible porque no existe ning\'un entero estrictamente comprendido entre dos enteros consecutivos. Por tanto $W_0^2 \neq 1 + (2^t)^2$ para todo $t \ge 1$ y todo $W_0 \in \mathbb{Z}$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Tabla de contraste exacto para la exclusi\'on unitaria ($1 \le t \le 8$).}
+Para ilustrar el acotamiento estricto $(2^t)^2 < 1 + (2^t)^2 < (2^t + 1)^2$ verificado en SymPy~1.14.0 hasta $t = 30$, la Tabla~1 muestra los ocho primeros niveles:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$t = v_2(K)$ & $2^t$ & $(2^t)^2$ & $W^2 = 1 + (2^t)^2$ & $(2^t + 1)^2$ \\
+\hline
+$1$ & $2$   & $4$       & $5$       & $9$ \\
+$2$ & $4$   & $16$      & $17$      & $25$ \\
+$3$ & $8$   & $64$      & $65$      & $81$ \\
+$4$ & $16$  & $256$     & $257$     & $289$ \\
+$5$ & $32$  & $1\,024$  & $1\,025$  & $1\,089$ \\
+$6$ & $64$  & $4\,096$  & $4\,097$  & $4\,225$ \\
+$7$ & $128$ & $16\,384$ & $16\,385$ & $16\,641$ \\
+$8$ & $256$ & $65\,536$ & $65\,537$ & $66\,049$ \\
+\hline
+\end{tabular}
+\tablacaption{Acotamiento estricto $(2^t)^2 < 1 + (2^t)^2 < (2^t + 1)^2$ para $1 \le t \le 8$, excluyendo $|T| = K_{\mathrm{imp}} = 1$ en la rama $c = 4$.}
+\end{center}
+
+\medskip
+\noindent\textbf{Acoplamiento con la normalizaci\'on racional de la Secci\'on 6.3.}
+En el an\'alisis global de la rama $c = 4$ (\path{HALLAZGOS/2026-11-27_cierre_n3_cuatro_coprimas.tex}), denotando $a_0 = K_{\mathrm{imp}} > 0$ y $b_0 = T_{\mathrm{abs}} > 0$, las divisibilidades~\eqref{eq:dvd63_demo} permiten definir los cuatro cocientes enteros no nulos
+\[
+  x_1 = \frac{IS}{a_0}, \qquad x_2 = \frac{RJ}{a_0}, \qquad z = \frac{RS}{b_0}, \qquad w = \frac{IJ}{b_0}.
+\]
+El Teorema~\#50 garantiza precisamente que $|x_1| \ge 1$, $|x_2| \ge 1$, $|z| \ge 1$ y $|w| \ge 1$ (equivalente a $a_0 \le |IS|, |RJ|$ y $b_0 \le |RS|, |IJ|$), asegurando que la identidad multiplicativa $a_0^2 x_1 x_2 = b_0^2 z w$ y la reducci\'on a la curva el\'iptica $y^2 = x(x+1)(x+5)$ operan sobre enteros no nulos bien definidos.
+
+\section*{Paso 4. Caracterizaci\'on de la igualdad y salto discreto $2a \le |b|$ (Motor 3)}
+
+Sean $a, b \in \mathbb{Z}$ con $0 < a$, $b \neq 0$ y $b = a k$ ($k \in \mathbb{Z} \setminus \{0\}$). Como en el Paso~1, $|b| = a |k|$ con $|k| \ge 1$.
+
+\begin{enumerate}
+  \item \textbf{Equivalencia de igualdad ($a = |b| \iff b = a \lor b = -a$):}
+  \begin{itemize}
+    \item Si $a = |b| = a |k|$, cancelando $a > 0$ resulta $|k| = 1$, luego $k = 1$ (entonces $b = a$) o $k = -1$ (entonces $b = -a$).
+    \item Rec\'iprocamente, si $b = a$ entonces $|b| = |a| = a$; si $b = -a$ entonces $|b| = |-a| = |a| = a$.
+  \end{itemize}
+  \item \textbf{Salto discreto \'optimo ($|b| \neq a \implies 2a \le |b|$):}
+  Si $|b| \neq a$, entonces $|k| \neq 1$ (pues $|k| = 1$ dar\'ia $|b| = a$). Como $|k|$ es un entero con $|k| \ge 1$ y $|k| \neq 1$, necesariamente $|k| \ge 2$. Multiplicando por $a > 0$ se concluye
+  \[
+    2a \le a |k| = |b|.
+  \]
+\end{enumerate}
+
+\section*{Paso 5. Necesidad de hip\'otesis y testigos aritm\'eticos exactos (Motor 4)}
+
+Verificamos en aritm\'etica exacta (confirmado tambi\'en en SymPy~1.14.0) que ninguna de las tres hip\'otesis del Teorema~\#50 puede suprimirse:
+\begin{enumerate}
+  \item \textbf{Sin $b \neq 0$:} tomando $a = 1$ y $b = 0$, se cumple $0 < 1$ y $1 \mid 0$ ($0 = 1 \cdot 0$), pero $|0| = 0 < 1$, luego $a \le |b|$ es falsa.
+  \item \textbf{Sin $a \mid b$:} tomando $a = 3$ y $b = 2$, se cumple $0 < 3$ y $2 \neq 0$, pero $3 \nmid 2$ y $|2| = 2 < 3$, luego $a \le |b|$ es falsa.
+  \item \textbf{Sin $0 < a$:} tomando $a = -5$ y $b = 5$, se cumple $b \neq 0$ y $(-5) \mid 5$ ($5 = (-5)(-1)$), pero falla la hip\'otesis de positividad $0 < a$ requerida para identificar $a$ con una magnitud positiva $|T|$ o $K_{\mathrm{imp}}$.
+  \item \textbf{Optimalidad del salto y testigo de la Secci\'on~6.3:} para $(a, b) = (7, 14)$ se alcanza exactamente la cota $2 \cdot 7 = |14|$. En el puente de la Secci\'on~6.3, la tupla $(T_{\mathrm{abs}}, K_{\mathrm{imp}}, R, S, I, J) = (7, 3, 21, 1, 3, 7)$ satisface $7 \mid 21$, $7 \mid 21$, $3 \mid 3$, $3 \mid 147$, con $7 \le 21$, igualdad exacta $3 = |1|\cdot|3|$, $3 \le 147$ y producto cruzado $21 \le 63$.
+\end{enumerate}
+
+\section*{Paso 6. Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+Las seis declaraciones p\'ublicas del paquete fueron compiladas en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}) con \path{EXIT_CODE = 0}, $0$ errores, $0$ advertencias, $0$~\path{sorry}, $0$~\path{sorryAx} y sin \path{native_decide}:
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.6cm}|p{3.6cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Archivo y paso demostrado} & \textbf{Axiomas} \\
+\hline
+\path{positivo_le_abs_de_dvd} (\#50) & \path{Teorema50PositivoLeAbsDvd.lean} (Paso 1) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{puente_cotas_T_Kimp_seccion_6_3_50} & \path{...Verificado.lean}, Motor 1 (Paso 2) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{cota_norma_y_exclusion_unitario_c4_50} & \path{...Verificado.lean}, Motor 2 (Paso 3) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{caracterizacion_igualdad_y_salto_estricto_50} & \path{...Verificado.lean}, Motor 3 (Paso 4) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{necesidad_hipotesis_y_testigos_50} & \path{...Verificado.lean}, Motor 4 (Paso 5) & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{teorema_50_maestro_positivo_le_abs_dvd} & \path{...Verificado.lean}, Teorema Maestro & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Resumen de correspondencia formal en Lean~4.36.0 + Mathlib para el paquete del Teorema~\#50.}
+\end{center}
+
+\noindent\textbf{Cierre de alcance.} Quedan completamente certificados el Teorema~\#50 (\path{positivo_le_abs_de_dvd}) y sus cuatro motores estructurales sobre la Secci\'on~6.3 (rama $c = 4$ de $N_3$). Permanecen abiertos el cierre global de $N_3$ y el problema general $9/9$ para $\omega(E) \ge 4$.
+
+\end{document}

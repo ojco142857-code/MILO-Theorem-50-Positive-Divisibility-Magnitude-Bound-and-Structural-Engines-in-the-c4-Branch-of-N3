@@ -1,0 +1,23 @@
+﻿Teorema #50 de MILO (positivo_le_abs_de_dvd) — Registro crudo de verificacion Lean 4.36.0 + Mathlib
+Fecha local: 2026-12-28 (Honda, Tolima, Colombia)
+LEAN_ACTIVOS: 0
+LEAN_NUM_THREADS: 1
+=== Modulo 1: Teorema50PositivoLeAbsDvd.lean ===
+EXIT_CODE_1: 0
+'CuadradosMagicos3x3.Nivel3.positivo_le_abs_de_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+=== Modulo 2: Teorema50PositivoLeAbsDvdVerificado.lean ===
+EXIT_CODE_2: 0
+'CuadradosMagicos3x3.Nivel3.positivo_le_abs_de_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CuadradosMagicos3x3.Nivel3.puente_cotas_T_Kimp_seccion_6_3_50' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.cota_norma_y_exclusion_unitario_c4_50' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.caracterizacion_igualdad_y_salto_estricto_50' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.necesidad_hipotesis_y_testigos_50' depends on axioms: [propext, Quot.sound]
+'CuadradosMagicos3x3.Nivel3.teorema_50_maestro_positivo_le_abs_dvd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
